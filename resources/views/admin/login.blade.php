@@ -1,0 +1,4 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دخول لوحة التحكم</title><link rel="stylesheet" href="{{ asset('admin.css') }}"></head>
+<body class="login-page"><main class="login-card"><img src="{{ asset('site/images/wadi-alreef-logo.png') }}" alt=""><h1>لوحة تحكم وادي الريف</h1><p>سجّل الدخول لإدارة الموقع بالكامل</p>
+@if($errors->any())<div class="alert error">{{ $errors->first() }}</div>@endif
+<form method="post" action="{{ route('admin.authenticate') }}">@csrf<label>البريد الإلكتروني<input type="email" name="email" value="{{ old('email') }}" required autofocus></label><label>كلمة المرور<input type="password" name="password" required></label><button>دخول</button></form><a href="{{ route('site') }}">← العودة إلى الموقع</a></main></body></html>
