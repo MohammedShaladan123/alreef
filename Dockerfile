@@ -1,17 +1,18 @@
-FROM node:22 AS frontend
+# Build frontend assets
+FROM node:20 AS frontend
 
 WORKDIR /app
 
 COPY package*.json ./
-
-RUN npm install
+RUN npm ci
 
 COPY . .
-
 RUN npm run build
 
 
+# Laravel / PHP
 FROM php:8.4-cli
+
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -23,28 +24,27 @@ RUN apt-get update && apt-get install -y \
     pdo \
     pdo_mysql \
     mbstring \
-    zip \
-    bcmath \
-    && rm -rf /var/lib/apt/lists/*
+    zip
+
+WORKDIR /app
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-WORKDIR /var/www/html
-
 COPY . .
-
-COPY --from=frontend /app/public/build ./public/build
 
 RUN composer install \
     --no-dev \
     --optimize-autoloader \
     --no-interaction
 
-RUN mkdir -p storage/framework/cache \
-    storage/framework/sessions \
-    storage/framework/views \
-    bootstrap/cache
+# مهم جداً: نسخ ملفات CSS/JS المبنية
+COPY --from=frontend /app/public/build /app/public/build
 
 RUN chmod -R 775 storage bootstrap/cache
 
-CMD php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
+EXPOSE 10000
+
+CMD php artisan config:cache && \
+    php artisan route:cache && \
+    php artisan view:cache && \
+    php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
