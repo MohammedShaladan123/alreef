@@ -15,6 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminAuthenticated::class,
         ]);
+
+        // Render terminates TLS at its proxy and forwards plain HTTP to the
+        // container. Without trusting that proxy's X-Forwarded-* headers,
+        // Laravel thinks every request is HTTP and generates insecure
+        // (http://) asset/route URLs on an https:// page, which browsers
+        // block as mixed content.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
